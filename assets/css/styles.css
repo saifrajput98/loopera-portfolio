@@ -321,7 +321,8 @@
     .back-top { display: flex; align-items: center; gap: 8px; font: 11px var(--mono); text-transform: capitalize; letter-spacing: .04em; }
     .back-top i { font: normal 13px var(--sans); }
 
-    .project-dialog { width: min(820px, calc(100% - 32px)); min-height: min(640px, calc(100dvh - 32px)); max-height: calc(100dvh - 32px); padding: 0; overflow-y: auto; border: 1px solid rgba(25,26,23,.15); border-radius: 8px; color: var(--ink); background: var(--paper); box-shadow: 0 28px 100px rgba(19,20,16,.28); }
+    .project-dialog { width: min(820px, calc(100% - 32px)); min-height: min(640px, calc(100dvh - 32px)); max-height: calc(100dvh - 32px); padding: 0; overflow-y: auto; scrollbar-width: none; border: 1px solid rgba(25,26,23,.15); border-radius: 8px; color: var(--ink); background: var(--paper); box-shadow: 0 28px 100px rgba(19,20,16,.28); }
+    .project-dialog::-webkit-scrollbar { display: none; }
     .project-dialog::backdrop { background: rgba(24,25,21,.52); backdrop-filter: blur(7px); }
     .dialog-inner { position: relative; display: flex; min-height: min(640px, calc(100dvh - 32px)); flex-direction: column; gap: 24px; padding: clamp(32px, 4.2vw, 46px); }
     .dialog-close { position: absolute; top: 15px; right: 15px; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--ink); font-size: 21px; cursor: pointer; transition: background .2s, color .2s, transform .2s; }
@@ -351,7 +352,8 @@
     .choice--card b { display: block; font-size: 15px; font-weight: 600; }
     .choice--card small { display: block; margin-top: 4px; color: #68695f; font-size: 13px; }
     .choice input:checked + .choice-face small { color: #c9cabf; }
-    .form-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: auto; }
+    .form-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: auto; position: sticky; bottom: 0; z-index: 2; padding: 12px 0; background: var(--paper); } /* stays in view if a small screen has to scroll */
+    .form-nav::before { content: ""; position: absolute; inset: auto 0 100%; height: 22px; background: linear-gradient(transparent, var(--paper)); pointer-events: none; }
     .form-nav .form-submit { margin: 0 0 0 auto; }
     .form-back { min-height: 44px; padding: 10px 4px; border: 0; background: none; color: #55564e; font: 500 12px var(--mono); text-decoration: underline; text-decoration-color: rgba(25,26,23,.25); text-underline-offset: 5px; cursor: pointer; }
     .form-back:hover { color: var(--ink); text-decoration-color: currentColor; }
@@ -373,15 +375,31 @@
     .form-status[hidden], .project-form[hidden] { display: none; }
     .form-honeypot { position: absolute; left: -5000px; width: 1px; height: 1px; overflow: hidden; }
 
-    @media (max-height: 640px) {
-      .project-dialog { min-height: calc(100dvh - 24px); max-height: calc(100dvh - 24px); }
-      .dialog-inner { min-height: calc(100dvh - 24px); justify-content: flex-start; gap: 16px; padding-block: 22px; }
-      .dialog-eyebrow { margin-bottom: 9px; }
-      .dialog-title { font-size: clamp(38px, 6.5vh, 48px); margin-bottom: 10px; }
-      .project-form { gap: 14px 20px; }
-      .form-field input, .form-field select { min-height: 48px; }
-      .form-field textarea { min-height: 118px; max-height: 150px; }
+    @media (min-width: 721px) and (max-height: 860px) {
+      .project-dialog, .dialog-inner { min-height: min(560px, calc(100dvh - 32px)); }
+      .dialog-inner { gap: 18px; padding-block: 28px 14px; }
+      .dialog-eyebrow { margin-bottom: 10px; }
+      .dialog-title { font-size: 40px; margin-bottom: 8px; }
+      .project-form, .form-step { gap: 18px; }
+      .choice--card .choice-face { padding: 11px 16px; }
+      .form-field { gap: 8px; }
+      .form-field input { min-height: 48px; padding-block: 11px; }
+      .form-field textarea { min-height: 104px; }
       .form-submit { min-height: 48px; }
+    }
+    @media (min-width: 721px) and (max-height: 620px) {
+      .project-dialog { max-height: calc(100dvh - 16px); }
+      .project-dialog, .dialog-inner { min-height: 0; }
+      .dialog-inner { gap: 12px; padding-block: 18px 6px; }
+      .dialog-title { font-size: 32px; margin-bottom: 4px; }
+      .project-form, .form-step { gap: 12px; }
+      .choice-list:has(.choice--card) { gap: 7px; }
+      .choice--card .choice-face { padding: 7px 14px; }
+      .choice--card small { margin-top: 1px; }
+      .form-choices legend { margin-bottom: 8px; }
+      .choice-face { padding-block: 9px; }
+      .form-field textarea { min-height: 76px; }
+      .form-nav { padding-block: 8px; }
     }
 
     .js-ready [data-reveal], .js-ready .hero-art { opacity: 0; }
