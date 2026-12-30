@@ -10,7 +10,7 @@
     "audit": "npm audit"
   },
   "dependencies": {
-    "@fontsource/dm-mono": "^5.2.0",
+    "@fontsource/dm-mono": "^6.0.0",
     "@fontsource/dm-sans": "^5.2.0",
     "@fontsource/playfair-display": "^5.2.0"
   }
