@@ -312,6 +312,10 @@
     .footer-email { display: inline-flex; align-items: center; gap: 9px; color: #50553e; font: 11px var(--mono); transition: color .2s, transform .2s; }
     .footer-email:hover { color: var(--ink); transform: translateY(-1px); }
     .footer-email svg { width: 16px; height: 16px; }
+    .footer-social { display: inline-flex; align-items: center; gap: 4px; }
+    .footer-social a { display: grid; place-items: center; width: 36px; height: 36px; color: #50553e; border-radius: 50%; transition: color .2s, transform .2s; }
+    .footer-social a:hover { color: var(--ink); transform: translateY(-1px); }
+    .footer-social a:focus-visible { outline: 2px solid #849252; outline-offset: 2px; }
     .back-top { display: flex; align-items: center; gap: 8px; font: 11px var(--mono); text-transform: capitalize; letter-spacing: .04em; }
     .back-top i { font: normal 13px var(--sans); }
 
