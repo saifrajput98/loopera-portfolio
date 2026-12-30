@@ -16,7 +16,7 @@ const MIN_FILL_MS = 3000;               // forms submitted faster than this are 
 const LIMITS = [[600, 3], [86400, 10]]; // [window seconds, max sends] per IP
 // ----------------
 
-const SERVICES = ['WordPress Development', 'Web Design & Development', 'GoHighLevel / CRM', 'Zapier or n8n Automation', 'Care & Improvements', 'Something Else'];
+const SERVICES = ['Free Website Audit', 'WordPress Development', 'Web Design & Development', 'Lead Generation / CRM', 'GoHighLevel / CRM', 'Zapier or n8n Automation', 'Care & Improvements', 'Something Else'];
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');

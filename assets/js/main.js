@@ -1,4 +1,39 @@
 'use strict';
+// ---- Page loader: hides once the page is ready, then page animations start ----
+const pageReady = (() => {
+  const root = document.documentElement;
+  const loader = document.querySelector('.page-loader');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = ms => new Promise(done => setTimeout(done, ms));
+  const MIN_MS = reduce ? 0 : 900, MAX_MS = 3500, FADE_MS = reduce ? 0 : 550;
+  const block = e => e.preventDefault();
+  if (loader) ['wheel', 'touchmove'].forEach(t => loader.addEventListener(t, block, { passive: false }));
+  const loaded = document.readyState === 'complete' ? Promise.resolve() : new Promise(done => addEventListener('load', done, { once: true }));
+  const minimum = wait(Math.max(0, MIN_MS - performance.now()));
+  return Promise.race([Promise.all([loaded, document.fonts?.ready, minimum]), wait(MAX_MS)])
+    .then(() => { root.classList.add('is-loaded'); return wait(FADE_MS); })
+    .then(() => { loader?.remove(); root.classList.add('motion-on'); });
+})();
+
+// ---- Smooth scrolling (Lenis). Touch screens and reduced motion keep native scrolling ----
+const lenis = (() => {
+  if (typeof window.Lenis !== 'function' || matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+  const l = new window.Lenis({ autoRaf: true, lerp: 0.1 });
+  l.stop();
+  pageReady.then(() => l.start());
+  document.querySelectorAll('a[href^="#"]:not([data-open-project-form])').forEach(link => link.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const hash = link.getAttribute('href');
+    const target = document.getElementById(hash.slice(1));
+    if (!target) return;
+    event.preventDefault();
+    if (location.hash !== hash) history.pushState(null, '', hash);
+    if (target.hasAttribute('tabindex')) target.focus({ preventScroll: true });
+    l.scrollTo(hash === '#top' ? 0 : target, { duration: 1.2 });
+  }));
+  return l;
+})();
+
 // ---- Motion: reveals, hero parallax, off-screen pausing (no animation library) ----
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -17,18 +52,20 @@
     revealEls.forEach(show);
     if (heroArt) show(heroArt);
   } else {
-    heroCopy.forEach((el, i) => play(el, { opacity: 0, transform: 'translateY(25px)' }, 900, POWER3, 120 + i * 140));
-    if (heroArt) play(heroArt, { opacity: 0, transform: 'translateY(35px) rotate(1deg)' }, 1150, POWER3, 200);
+    pageReady.then(() => {
+      heroCopy.forEach((el, i) => play(el, { opacity: 0, transform: 'translateY(25px)' }, 900, POWER3, 120 + i * 140));
+      if (heroArt) play(heroArt, { opacity: 0, transform: 'translateY(35px) rotate(1deg)' }, 1150, POWER3, 200);
 
-    const rest = revealEls.filter(el => !heroCopy.includes(el));
-    const fire = el => play(el, { opacity: 0, transform: 'translateY(26px)' }, 800, POWER2);
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver(entries => entries.forEach(e => {
-        // reveal when entering view, or if it was scrolled past (e.g. anchor jump)
-        if (e.isIntersecting || e.boundingClientRect.top < 0) { io.unobserve(e.target); fire(e.target); }
-      }), { rootMargin: '0px 0px -12% 0px' });
-      rest.forEach(el => io.observe(el));
-    } else rest.forEach(show);
+      const rest = revealEls.filter(el => !heroCopy.includes(el));
+      const fire = el => play(el, { opacity: 0, transform: 'translateY(26px)' }, 800, POWER2);
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(entries => entries.forEach(e => {
+          // reveal when entering view, or if it was scrolled past (e.g. anchor jump)
+          if (e.isIntersecting || e.boundingClientRect.top < 0) { io.unobserve(e.target); fire(e.target); }
+        }), { rootMargin: '0px 0px -12% 0px' });
+        rest.forEach(el => io.observe(el));
+      } else rest.forEach(show);
+    });
   }
 
   // Hero parallax: cheap rAF-throttled scroll, only while the hero is on screen.
@@ -57,17 +94,30 @@ const projectDialog = document.querySelector('#project-dialog');
     const formStatus = document.querySelector('#form-status');
     const formClose = projectDialog.querySelector('.dialog-close');
     let lastFormTrigger = null;
+    // The same form doubles as the free audit request (data-form-mode="audit").
+    const dialogTitle = projectDialog.querySelector('.dialog-title'), dialogCopy = projectDialog.querySelector('.dialog-copy');
+    const messageField = projectForm.elements.message;
+    const FORM_TEXT = {
+      project: { title: dialogTitle.textContent, copy: dialogCopy.textContent, placeholder: messageField.placeholder, service: '' },
+      audit: { title: 'Get a free website audit.', copy: 'Share your website address and what you’d like it to do better. I’ll take a look and reply by email with what I’d fix first.', placeholder: 'Your website address, and what you’d like to improve', service: 'Free Website Audit' }
+    };
     document.querySelectorAll('[data-open-project-form]').forEach(trigger => {
       trigger.addEventListener('click', event => {
         event.preventDefault();
         lastFormTrigger = trigger;
         projectForm.reset();
         projectForm.hidden = false;
+        const text = FORM_TEXT[trigger.dataset.formMode] || FORM_TEXT.project;
+        dialogTitle.textContent = text.title;
+        dialogCopy.textContent = text.copy;
+        messageField.placeholder = text.placeholder;
+        projectForm.elements.service.value = text.service;
         formStatus.hidden = true;
         formStatus.textContent = '';
         openedAt = Date.now();
         fieldNames.forEach(k => { projectForm.elements[k].removeAttribute('aria-invalid'); document.getElementById(`err-${k}`).hidden = true; });
         if (!projectDialog.open) projectDialog.showModal();
+        lenis?.stop();
         requestAnimationFrame(() => projectForm.querySelector('input[name="name"]').focus());
       });
     });
@@ -76,7 +126,8 @@ const projectDialog = document.querySelector('#project-dialog');
       if (event.target === projectDialog) projectDialog.close();
     });
     projectDialog.addEventListener('close', () => {
-      if (lastFormTrigger?.isConnected) lastFormTrigger.focus();
+      lenis?.start();
+      if (lastFormTrigger?.isConnected) lastFormTrigger.focus({ preventScroll: true });
     });
     const FORM_ENDPOINT = '/contact.php';
     const EMAIL_RE = /^[A-Za-z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/;
