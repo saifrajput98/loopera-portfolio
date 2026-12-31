@@ -127,3 +127,29 @@ const lenis = (() => {
     })();
 })();
 
+// ---- Services menu: Escape closes it, and on touch screens the first tap opens it ----
+(() => {
+  const group = document.querySelector('.nav-group');
+  const link = group?.querySelector('a');
+  if (!link) return;
+  const wide = matchMedia('(min-width: 901px)');
+  let touch = false;
+  group.addEventListener('pointerdown', event => { touch = event.pointerType !== 'mouse'; });
+  group.addEventListener('click', event => {
+    if (!wide.matches) return;
+    if (touch && link.contains(event.target) && !group.classList.contains('is-open')) {
+      event.preventDefault(); event.stopPropagation();
+      group.classList.remove('is-closed'); group.classList.add('is-open');
+    } else { group.classList.remove('is-open'); group.classList.add('is-closed'); }
+  }, true);
+  document.addEventListener('pointerdown', event => { if (!group.contains(event.target)) group.classList.remove('is-open'); });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !group.matches(':hover, :focus-within, .is-open')) return;
+    if (group.contains(document.activeElement)) link.focus();
+    group.classList.remove('is-open'); group.classList.add('is-closed');
+  });
+  const reset = () => group.classList.remove('is-closed');
+  group.addEventListener('mouseenter', reset);
+  group.addEventListener('mouseleave', () => { if (!group.contains(document.activeElement)) reset(); });
+  group.addEventListener('focusout', event => { if (!group.contains(event.relatedTarget)) reset(); });
+})();

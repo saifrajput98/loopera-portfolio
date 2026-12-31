@@ -697,20 +697,45 @@
   .hero-note { display: none; }
 }
 
-/* Services menu */
+/* Services menu: a dark panel where one line draws the service you point at */
 .nav-group { position: relative; }
-.nav-sub { position: absolute; top: 100%; left: 50%; display: grid; min-width: 250px; margin-top: 4px; padding: 10px; border: 1px solid var(--line); border-radius: 14px; background: #f9f7f1; box-shadow: 0 18px 45px rgba(30,32,25,.13); opacity: 0; visibility: hidden; transform: translate(-50%, 6px); transition: opacity .2s, transform .2s var(--ease), visibility 0s .2s; }
-.nav-sub::before { content: ""; position: absolute; inset: -14px 0 100%; }
-.nav-group:hover .nav-sub, .nav-group:focus-within .nav-sub { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
-.nav-sub a { padding: 11px 12px; border-radius: 8px; font: 500 14px/1.3 var(--sans); letter-spacing: 0; text-transform: none; white-space: nowrap; }
-.nav-sub a:hover, .nav-sub a[aria-current] { background: #e6ebcd; color: var(--ink); }
+.nav-group > a { display: inline-flex; align-items: center; gap: 9px; }
+.nav-group > a::before { content: ""; order: 1; width: 6px; height: 6px; margin-top: -3px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform .3s var(--ease), margin .3s; }
+.nav-sub { color: #f3f1e9; background: #20221c; }
 .nav-links .nav-sub a::after { display: none; }
+.nav-sub a { display: grid; letter-spacing: 0; text-transform: none; }
+.nav-links .nav-sub a, .nav-links .nav-sub a:hover { color: inherit; }
+.nav-title { font: 500 23px/1.2 var(--serif); letter-spacing: -.02em; transition: color .2s; }
+.nav-note { color: #b8b9ae; font: 400 13px/1.45 var(--sans); }
+.nav-sub a:is(:hover, :focus-visible, [aria-current]) .nav-title { color: var(--acid); }
+.nav-draw path { stroke: var(--acid); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+@media (min-width: 901px) {
+  .nav-sub { position: absolute; top: 100%; left: 50%; width: 680px; margin-top: 16px; padding: 18px 270px 18px 18px; border-radius: 18px; box-shadow: 0 30px 70px rgba(25,26,23,.32); opacity: 0; visibility: hidden; transform: translateX(-50%); clip-path: inset(0 0 100% 0 round 18px); transition: clip-path .45s var(--ease), opacity .2s, visibility 0s .45s; }
+  .nav-group::after { content: ""; position: absolute; top: 100%; left: -40px; right: -40px; height: 18px; display: none; } /* keeps the panel open while the pointer moves down to it */
+  .nav-group:is(:hover, :focus-within, .is-open):not(.is-closed)::after { display: block; }
+  .nav-group:is(:hover, :focus-within, .is-open):not(.is-closed) .nav-sub { opacity: 1; visibility: visible; clip-path: inset(-20px -80px -100px -80px round 18px); transition-delay: 0s; }
+  .nav-group:is(:hover, :focus-within, .is-open):not(.is-closed) > a::before { margin-top: 3px; transform: rotate(225deg); }
+  .nav-links .nav-sub a { position: static; } /* so the drawing is placed in the panel, not in the link */
+  .nav-sub a { gap: 3px; padding: 13px 16px; border-radius: 12px; outline-offset: -2px; transition: background .2s, padding .3s var(--ease); }
+  .nav-sub a:is(:hover, :focus-visible) { padding-left: 22px; background: rgba(243,241,233,.07); }
+  .nav-sub a:focus-visible { outline: 2px solid var(--acid); }
+  .nav-sub::before { content: ""; position: absolute; top: 18px; right: 18px; bottom: 18px; width: 234px; border-radius: 12px; background: radial-gradient(circle at 50% 50%, #33372a, #292c23 70%); }
+  .nav-draw { position: absolute; top: 50%; right: 45px; width: 180px; height: 135px; margin-top: -67px; opacity: 0; pointer-events: none; transition: opacity .15s; }
+  .nav-draw path { stroke-dasharray: 100 101; stroke-dashoffset: 100; }
+  .nav-sub a:is(:hover, :focus-visible) .nav-draw, .nav-loop { opacity: 1; }
+  .nav-sub a:is(:hover, :focus-visible) .nav-draw path, .nav-group:is(:hover, :focus-within, .is-open) .nav-loop path { stroke-dashoffset: 0; transition: stroke-dashoffset .9s cubic-bezier(.45,.05,.25,1); }
+  .nav-sub a:is(:hover, :focus-visible) ~ .nav-loop { opacity: 0; }
+}
 @media (max-width: 900px) {
-  .nav-group > a { display: block; }
-  .nav-sub { position: static; min-width: 0; margin: 0; padding: 4px 0 8px 12px; border: 0; border-bottom: 1px solid rgba(25,26,23,.08); border-radius: 0; background: none; box-shadow: none; opacity: 1; visibility: visible; transform: none; }
-  .nav-group:hover .nav-sub, .nav-group:focus-within .nav-sub { transform: none; }
-  .nav-sub::before { display: none; }
-  .nav-links .nav-sub a { padding: 11px 8px; border: 0; }
+  .nav-group > a { display: flex; }
+  .nav-group > a::before { margin-right: 4px; }
+  .nav-sub { display: grid; margin: 10px 0 12px; padding: 8px; border-radius: 14px; }
+  .nav-links .nav-sub a { grid-template-columns: 46px 1fr; align-items: center; gap: 0 12px; min-height: 52px; padding: 6px 8px; border: 0; border-radius: 9px; }
+  .nav-title { font-size: 19px; }
+  .nav-note, .nav-loop { display: none; }
+  .nav-draw { grid-area: 1 / 1; width: 44px; height: 33px; }
+  .nav-title { grid-area: 1 / 2; }
+  .nav-draw path { stroke-width: 6; }
   .nav-links { max-height: calc(100dvh - 130px); overflow-y: auto; }
 }
 
