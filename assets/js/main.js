@@ -89,20 +89,44 @@ const lenis = (() => {
 })();
 
 (() => {
-    const menuButton = document.querySelector('.menu-toggle');
-    const navigation = document.querySelector('.nav-links');
-    menuButton.addEventListener('click', () => {
-      const open = navigation.classList.toggle('open');
+    // ---- Slide-in menu on phones and tablets ----
+    const root = document.documentElement;
+    const header = document.querySelector('.site-header');
+    const menuButton = header.querySelector('.menu-toggle');
+    const navigation = header.querySelector('.nav-links');
+    const group = navigation.querySelector('.nav-group');
+    const more = group.querySelector('.nav-more');
+    const services = group.querySelector('.nav-sub');
+    const narrow = matchMedia('(max-width: 900px)');
+    const behind = document.querySelectorAll('main, .top-bar, .float-contact, .site-header > .brand');
+    const isOpen = () => root.classList.contains('menu-open');
+    function expand(open) {
+      services.style.setProperty('--h', `${services.scrollHeight}px`);
+      group.classList.toggle('is-expanded', open);
+      more.setAttribute('aria-expanded', String(open));
+    }
+    function toggleMenu(open) {
+      if (open === isOpen()) return;
+      root.classList.toggle('menu-open', open);
       menuButton.setAttribute('aria-expanded', String(open));
       menuButton.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
-      menuButton.textContent = open ? '×' : '☰';
-    });
-    navigation.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
-      navigation.classList.remove('open');
-      menuButton.setAttribute('aria-expanded', 'false');
-      menuButton.setAttribute('aria-label', 'Open navigation');
-      menuButton.textContent = '☰';
-    }));
+      behind.forEach(el => { el.inert = open; });
+      if (open) { navigation.scrollTop = 0; expand(!!services.querySelector('[aria-current]')); lenis?.stop(); } else lenis?.start();
+    }
+    menuButton.addEventListener('click', () => toggleMenu(!isOpen()));
+    more.addEventListener('click', () => expand(!group.classList.contains('is-expanded')));
+    // Runs before the smooth scroll and popup handlers, so the page can move again when they start.
+    navigation.addEventListener('click', event => { if (event.target.closest('a')) toggleMenu(false); }, true);
+    header.addEventListener('click', event => { if (event.target === header) toggleMenu(false); }); // the dimmed page
+    document.addEventListener('keydown', event => { if (event.key === 'Escape' && isOpen()) { toggleMenu(false); menuButton.focus(); } });
+    narrow.addEventListener('change', () => toggleMenu(false));
+    let start = null; // swipe right to close
+    navigation.addEventListener('touchstart', event => { start = event.touches[0]; }, { passive: true });
+    navigation.addEventListener('touchend', event => {
+      const end = event.changedTouches[0];
+      if (start && end.clientX - start.clientX > 70 && Math.abs(end.clientY - start.clientY) < 50) toggleMenu(false);
+      start = null;
+    }, { passive: true });
 
     (() => {
       const shots = document.querySelectorAll('.project-screenshot');
