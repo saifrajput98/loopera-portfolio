@@ -99,6 +99,9 @@ const lenis = (() => {
     const services = group.querySelector('.nav-sub');
     const narrow = matchMedia('(max-width: 900px)');
     const behind = document.querySelectorAll('main, .top-bar, .float-contact, .site-header > .brand');
+    // The sticky header gets its background once the top bar has scrolled away.
+    const topBar = document.querySelector('.top-bar');
+    if (topBar && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => header.classList.toggle('is-stuck', !e.isIntersecting)).observe(topBar);
     const isOpen = () => root.classList.contains('menu-open');
     function expand(open) {
       services.style.setProperty('--h', `${services.scrollHeight}px`);
