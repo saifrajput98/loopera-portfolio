@@ -16,7 +16,7 @@ const MIN_FILL_MS = 3000;               // forms submitted faster than this are 
 const LIMITS = [[600, 3], [86400, 10]]; // [window seconds, max sends] per IP
 // ----------------
 
-const SERVICES = ['Free Website Audit', 'WordPress Development', 'Web Design & Development', 'Lead Generation / CRM', 'GoHighLevel / CRM', 'Zapier or n8n Automation', 'Care & Improvements', 'Something Else'];
+const SERVICES = ['Free Website Audit', 'Web Development', 'Software Development', 'Mobile App Development', 'WordPress Development', 'Web Design & Development', 'Lead Generation / CRM', 'GoHighLevel / CRM', 'Zapier or n8n Automation', 'Care & Improvements', 'Something Else'];
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -113,7 +113,7 @@ const SERIF = "'Playfair Display',Georgia,'Times New Roman',serif";
 const SANS = "'DM Sans',Helvetica,Arial,sans-serif";
 const MONO = "'DM Mono','Courier New',monospace";
 // Question names used by assets/js/enquiry-form.js when it writes the answers into the message.
-const ANSWER_KEYS = ['Plan', 'Website', 'Main goal', 'Starting point', 'Pages', 'Leads come from', 'CRM', 'Automate', 'Tools used', 'Needs', 'Start', 'Budget'];
+const ANSWER_KEYS = ['Plan', 'Project type', 'Platforms', 'Website', 'Main goal', 'Starting point', 'Pages', 'Leads come from', 'CRM', 'Automate', 'Tools used', 'Needs', 'Start', 'Budget'];
 
 function esc(string $v): string { return htmlspecialchars($v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 
@@ -161,7 +161,7 @@ function emailPage(PHPMailer $m, string $preview, string $eyebrow, string $title
         . '<tr><td bgcolor="#fbfaf6" style="padding:34px 32px 40px;">' . $body . '</td></tr>'
         . '<tr><td bgcolor="#d9e2b6" style="padding:22px 32px 24px;border-radius:0 0 18px 18px;font:13px/24px ' . SANS . ';color:#191a17;">'
         . $link('https://looperatech.com/', 'looperatech.com') . ' &nbsp;&middot;&nbsp; ' . $link('https://www.instagram.com/looperatech/', 'Instagram') . ' &nbsp;&middot;&nbsp; ' . $link('https://www.linkedin.com/company/loopera-tech/', 'LinkedIn')
-        . '<br><span style="color:#50553e;">Websites, lead generation and automation.</span></td></tr>'
+        . '<br><span style="color:#50553e;">Websites, software and mobile apps.</span></td></tr>'
         . '</table></td></tr></table></body></html>';
 }
 // --------------------------------------------------------------------------------------------------

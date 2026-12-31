@@ -10,14 +10,17 @@
       title: 'Get a free website audit.', copy: 'Tell me where to look. I’ll reply by email with what I’d fix first.', send: 'Request My Free Audit',
       ask: [{ ...SITE, required: true },
         { key: 'Main goal', label: 'What matters most to you?', options: ['More enquiries', 'A better design', 'A faster website', 'Showing up on Google'] }] },
-    { name: 'WordPress Development', note: 'Build or improve a WordPress site',
-      ask: [{ key: 'Starting point', label: 'Where are you starting from?', options: ['A brand new website', 'Redesigning my website', 'Fixing or adding to my website'] },
-        { key: 'Pages', label: 'Roughly how many pages?', options: ['1 to 5', '6 to 10', 'More than 10', 'Not sure yet'] },
+    { name: 'Web Development', note: 'WordPress website or MERN web app',
+      ask: [{ key: 'Project type', label: 'What would you like built?', options: ['WordPress website', 'Online store', 'MERN web app', 'Not sure yet'] },
+        { key: 'Starting point', label: 'Where are you starting from?', options: ['A brand new website', 'Redesigning my website', 'Fixing or adding to my website'] },
         { ...SITE, label: 'Current website, if you have one' }] },
-    { name: 'Web Design & Development', note: 'A new look, designed and built',
-      ask: [{ key: 'Starting point', label: 'Where are you starting from?', options: ['A brand new website', 'Redesigning my website', 'I already have a design'] },
-        { key: 'Pages', label: 'Roughly how many pages?', options: ['1 to 5', '6 to 10', 'More than 10', 'Not sure yet'] },
-        { ...SITE, label: 'Current website, if you have one' }] },
+    { name: 'Software Development', note: 'Dashboards, portals and tools',
+      ask: [{ key: 'Project type', label: 'What should it help with?', options: ['Managing daily work', 'A customer portal', 'Dashboards and reports', 'Connecting systems', 'Something else'] },
+        { key: 'Starting point', label: 'Where are you starting from?', options: ['Just an idea', 'Replacing spreadsheets', 'Improving existing software'] }] },
+    { name: 'Mobile App Development', note: 'iPhone and Android apps',
+      ask: [{ key: 'Platforms', label: 'Where should it run?', options: ['iPhone and Android', 'iPhone only', 'Android only', 'Not sure yet'] },
+        { key: 'Starting point', label: 'Where are you starting from?', options: ['Just an idea', 'I have designs', 'I already have an app'] },
+        { ...SITE, label: 'Your website, if you have one' }] },
     { name: 'Lead Generation / CRM', note: 'Capture leads and follow up',
       ask: [{ key: 'Leads come from', label: 'Where do most of your leads come from now?', options: ['My website', 'Social media', 'Paid ads', 'Referrals', 'Not many yet'] },
         { key: 'CRM', label: 'Do you use a CRM?', options: ['GoHighLevel', 'Another CRM', 'Not yet'] },
@@ -32,7 +35,7 @@
   ];
   const TIMING = [
     { key: 'Start', label: 'When would you like to start?', options: ['As soon as possible', 'Within a month', 'In 1 to 3 months', 'Just exploring'] },
-    { key: 'Budget', label: 'What’s your rough budget (USD)?', options: ['Under $600', '$600 to $1,250', '$1,250 to $2,500', 'Over $2,500', 'Not sure yet'] }
+    { key: 'Budget', label: 'What’s your rough budget (USD)?', options: ['Under $600', '$600 to $1,250', '$1,250 to $2,500', '$2,500 to $5,000', 'Over $5,000', 'Not sure yet'] }
   ];
   const STEP_TEXT = {
     service: ['What can I help with?', 'Pick the closest match. You can add details next.'],
